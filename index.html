@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#FF5515">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Calculadora VFRD">
+<meta name="apple-mobile-web-app-title" content="Préstamos">
 <script>
 // ===== Instalación como app (PWA) =====
 (function(){
@@ -27,7 +27,7 @@
   const base=location.href.split("#")[0].split("?")[0];
   const manifest={
     name:"Calculadora de Préstamo",
-    short_name:"Calculadora VFRD",
+    short_name:"Préstamos",
     description:"Calculadora de préstamo VisionFund RD",
     start_url:base,
     scope:base.substring(0,base.lastIndexOf("/")+1),
@@ -113,7 +113,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 14px 20px}
 <section class="card">
 <h2>Datos del préstamo</h2>
 <label for="p">Capital (RD$)</label>
-<input id="p" type="number" inputmode="decimal" value="100000" min="0">
+<input id="p" type="text" inputmode="decimal" value="100,000" autocomplete="off">
 <label for="n">Plazo (meses, máx. 60)</label>
 <input id="n" type="number" inputmode="numeric" value="44" min="1" max="60">
 <label for="t">Tipo de producto</label>
@@ -122,7 +122,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 14px 20px}
 <div><small>Comisión mensual</small><b id="cm">–</b></div>
 </div>
 </section>
-  
+
 <section class="card">
 <h2>Resumen del préstamo</h2>
 <div id="err" class="err hide"></div>
@@ -188,7 +188,7 @@ PRODUCTOS.forEach(p=>{const o=document.createElement("option");o.value=o.textCon
 sel.value="Vivienda Renovado";
 
 function calc(){
- const P=parseFloat($("p").value)||0, N=Math.max(0,Math.floor(parseFloat($("n").value)||0)), prod=sel.value;
+ const P=parseFloat($("p").value.replace(/,/g,""))||0, N=Math.max(0,Math.floor(parseFloat($("n").value)||0)), prod=sel.value;
  const anual=buscar(TASAS,prod,P), r=anual/12, tc=buscar(COMISION,prod,P), com=N>0?P*tc/N:0;
  $("cm").textContent=fmt(com);
  const err=$("err");let msg="";
@@ -209,7 +209,21 @@ function calc(){
  $("sc").textContent=fmt(tC);$("si").textContent=fmt(tI);$("sm").textContent=fmt(tM);
  $("fc").textContent=num(tC);$("fi").textContent=num(tI);$("fm").textContent=num(tM);
 }
-["p","n"].forEach(id=>$(id).addEventListener("input",calc));
+$("p").addEventListener("input",e=>{
+ const el=e.target, pos=el.selectionStart;
+ const antes=el.value.slice(0,pos).replace(/[^0-9.]/g,"").length;
+ let v=el.value.replace(/[^0-9.]/g,"");
+ const i=v.indexOf(".");
+ if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,"").slice(0,2);
+ let [ent,dec]=v.split(".");
+ ent=ent.replace(/^0+(?=\d)/,"").replace(/\B(?=(\d{3})+(?!\d))/g,",");
+ el.value=dec!==undefined?ent+"."+dec:ent;
+ let c=0,np=0;
+ while(np<el.value.length&&c<antes){if(/[0-9.]/.test(el.value[np]))c++;np++}
+ el.setSelectionRange(np,np);
+ calc();
+});
+$("n").addEventListener("input",calc);
 sel.addEventListener("change",calc);
 calc();
 </script>
