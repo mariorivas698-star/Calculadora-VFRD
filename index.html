@@ -4,6 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de Préstamo</title>
+<meta name="theme-color" content="#FF5515">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Préstamos">
+<script>
+// ===== Instalación como app (PWA) =====
+(function(){
+  // Ícono generado automáticamente (fondo naranja con símbolo $)
+  function icono(s){
+    const c=document.createElement("canvas");c.width=c.height=s;
+    const g=c.getContext("2d");
+    g.fillStyle="#FF5515";g.fillRect(0,0,s,s);
+    g.fillStyle="#ffffff";g.font="bold "+(s*0.55)+"px system-ui,Arial,sans-serif";
+    g.textAlign="center";g.textBaseline="middle";g.fillText("$",s/2,s/2+s*0.03);
+    return c.toDataURL("image/png");
+  }
+  const i192=icono(192), i512=icono(512);
+  const l=document.createElement("link");l.rel="apple-touch-icon";l.href=i192;document.head.appendChild(l);
+  const f=document.createElement("link");f.rel="icon";f.href=i192;document.head.appendChild(f);
+
+  const base=location.href.split("#")[0].split("?")[0];
+  const manifest={
+    name:"Calculadora de Préstamo",
+    short_name:"Préstamos",
+    description:"Calculadora de préstamo VisionFund RD",
+    start_url:base,
+    scope:base.substring(0,base.lastIndexOf("/")+1),
+    display:"standalone",
+    orientation:"portrait",
+    background_color:"#ffffff",
+    theme_color:"#FF5515",
+    icons:[
+      {src:i192,sizes:"192x192",type:"image/png",purpose:"any"},
+      {src:i512,sizes:"512x512",type:"image/png",purpose:"any"},
+      {src:i512,sizes:"512x512",type:"image/png",purpose:"maskable"}
+    ]
+  };
+  const m=document.createElement("link");m.rel="manifest";
+  m.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"}));
+  document.head.appendChild(m);
+
+  // Service worker (si existe sw.js junto al index.html, habilita modo offline)
+  if("serviceWorker" in navigator && location.protocol==="https:"){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  }
+
+  // Botón "Instalar app"
+  let evt=null;
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();evt=e;
+    const b=document.getElementById("inst");if(b)b.classList.remove("hide");
+  });
+  window.addEventListener("appinstalled",()=>{
+    const b=document.getElementById("inst");if(b)b.classList.add("hide");evt=null;
+  });
+  window.instalarApp=async function(){
+    if(!evt)return;
+    evt.prompt();await evt.userChoice;evt=null;
+    document.getElementById("inst").classList.add("hide");
+  };
+})();
+</script>
 <style>
 :root{--bg:#ffffff;--card:#ffffff;--ink:#111222;--mut:#5d5f75;--mamey:#FF5515;--mamey2:#FF5515;--skin:#111222;--line:#e4e5ec;--hi:#ffffff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -15,6 +77,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 header{background:var(--mamey);color:#fff;padding:22px 18px 46px;text-align:center}
 header h1{margin:0;font-size:1.35rem;letter-spacing:.5px}
 header p{margin:4px 0 0;opacity:.92;font-size:.9rem}
+#inst{margin-top:12px;background:#fff;color:var(--mamey);border:0;border-radius:999px;padding:9px 18px;font-size:.9rem;font-weight:700;font-family:inherit;cursor:pointer}
 main{max-width:640px;margin:-30px auto 24px;padding:0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(17,18,34,.10)}
 h2{margin:0 0 12px;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--skin)}
@@ -44,7 +107,8 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 14px 20px}
 </style>
 </head>
 <body>
-<header><h1>CALCULADORA DE PRÉSTAMO</h1><p>VisionFund República Dominicana</p><p>Uso interno</p></header>
+<header><h1>CALCULADORA DE PRÉSTAMO</h1><p>VisionFund República Dominicana</p><p>Uso interno</p>
+<button id="inst" class="hide" onclick="instalarApp()">⬇ Instalar app</button></header>
 <main>
 <section class="card">
 <h2>Datos del préstamo</h2>
@@ -128,7 +192,7 @@ function calc(){
  const anual=buscar(TASAS,prod,P), r=anual/12, tc=buscar(COMISION,prod,P), com=N>0?P*tc/N:0;
  $("cm").textContent=fmt(com);
  const err=$("err");let msg="";
- if(prod.startsWith("Grupo Solidario")&&P>100000) msg="El monto máximo permitido por integrante es RD$100,000. El total del grupo de deberá superar los RD$300,000.";
+ if(prod.startsWith("Grupo Solidario")&&P>100000) msg="El monto máximo permitido por integrante es RD$100,000. El total del grupo no deberá superar los RD$300,000.";
  else if(!(anual>0)||N<1||N>60||P<=0) msg="Monto no válido para este producto. Revisa el capital y/o el plazo.";
  if(msg){err.textContent=msg;err.classList.remove("hide");$("ok").classList.add("hide");$("amort").classList.add("hide");return}
  err.classList.add("hide");$("ok").classList.remove("hide");$("amort").classList.remove("hide");
