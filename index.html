@@ -27,7 +27,7 @@
   const base=location.href.split("#")[0].split("?")[0];
   const manifest={
     name:"Calculadora de Préstamo",
-    short_name:"Préstamos",
+    short_name:"Calculadora VFRD",
     description:"Calculadora de préstamo VisionFund RD",
     start_url:base,
     scope:base.substring(0,base.lastIndexOf("/")+1),
@@ -107,7 +107,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 14px 20px}
 </style>
 </head>
 <body>
-<header><h1>CALCULADORA DE PRÉSTAMO</h1><p>VisionFund República Dominicana</p><p>Uso interno</p>
+<header><h1>CALCULADORA DE PRÉSTAMO</h1><p>VisionFund República Dominicana</p><p>Versión: 00</p>
 <button id="inst" class="hide" onclick="instalarApp()">⬇ Instalar app</button></header>
 <main>
 <section class="card">
@@ -122,7 +122,7 @@ footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 14px 20px}
 <div><small>Comisión mensual</small><b id="cm">–</b></div>
 </div>
 </section>
-
+  
 <section class="card">
 <h2>Resumen del préstamo</h2>
 <div id="err" class="err hide"></div>
