@@ -11,7 +11,7 @@
 <script>
 // ===== Bloqueo por dispositivo =====
 (async function(){
-  const MODELO=/SM-A366|SM-S918U|SM-A266M/i;
+  const MODELO=/SM-A366|SM-S918U|SM-A266M|SM-A376B/i;
   let ok=MODELO.test(navigator.userAgent);
   // Chrome oculta el modelo en el user agent; hay que pedirlo así (requiere HTTPS)
   if(!ok && navigator.userAgentData){
