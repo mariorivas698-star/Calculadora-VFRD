@@ -9,6 +9,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Préstamos">
 <script>
+// ===== Bloqueo por dispositivo: solo Samsung Galaxy A36 5G (SM-A366*) =====
+(async function(){
+  const MODELO=/SM-A366/i;
+  let ok=MODELO.test(navigator.userAgent);
+  // Chrome oculta el modelo en el user agent; hay que pedirlo así (requiere HTTPS)
+  if(!ok && navigator.userAgentData){
+    try{
+      const h=await navigator.userAgentData.getHighEntropyValues(["model"]);
+      ok=MODELO.test(h.model||"");
+    }catch(e){}
+  }
+  document.documentElement.classList.add(ok?"ok":"no");
+})();
+</script>
+<script>
 // ===== Instalación como app (PWA) =====
 (function(){
   // Ícono generado automáticamente (fondo naranja con símbolo $)
@@ -104,9 +119,21 @@ tbody tr:nth-child(even){background:var(--hi)}
 tfoot td{font-weight:700;background:var(--hi);position:sticky;bottom:0}
 .hide{display:none}
 footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 14px 20px}
+/* Bloqueo por dispositivo */
+html:not(.ok) body>header,
+html:not(.ok) body>main{display:none}
+#gate{display:none;position:fixed;inset:0;z-index:99;align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;padding:24px;background:var(--bg);color:var(--ink)}
+html.no #gate{display:flex}
+#gate h1{color:var(--mamey);font-size:1.3rem;margin:0 0 8px}
+#gate p{color:var(--mut);max-width:320px;margin:0}
 </style>
 </head>
 <body>
+<div id="gate">
+  <h1>Dispositivo no autorizado</h1>
+  <p>Esta aplicación solo está disponible en el Samsung Galaxy A36 5G.</p>
+</div>
 <header><h1>CALCULADORA DE PRÉSTAMO</h1><p>VisionFund República Dominicana</p><p>Versión: 00</p>
 <button id="inst" class="hide" onclick="instalarApp()">⬇ Instalar app</button></header>
 <main>
