@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Préstamos">
 <script>
-// ===== Bloqueo por dispositivo: solo Samsung Galaxy A36 5G (SM-A366*) =====
+// ===== Bloqueo por dispositivo =====
 (async function(){
-  const MODELO=/SM-A366/i;
+  const MODELO=/SM-A366 | SM-S918U/i;
   let ok=MODELO.test(navigator.userAgent);
   // Chrome oculta el modelo en el user agent; hay que pedirlo así (requiere HTTPS)
   if(!ok && navigator.userAgentData){
